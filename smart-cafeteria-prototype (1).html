@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Cafeteria — Campus Café Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F4F0;
+  --surface:#FFFFFF;
+  --ink:#1C1B19;
+  --ink-soft:#716C64;
+  --ink-faint:#A29C92;
+  --accent:#E8542A;
+  --accent-dark:#C43F1A;
+  --accent-wash:#FDE6DC;
+  --green:#1E8F5D;
+  --green-wash:#E1F3EA;
+  --amber:#C98A12;
+  --amber-wash:#FBF0D9;
+  --red:#B23A2E;
+  --red-wash:#F7E2DF;
+  --line:#E8E3DA;
+  --line-strong:#D8D1C4;
+  --radius-lg:22px;
+  --radius-md:16px;
+  --radius-sm:10px;
+  --shadow-card: 0 1px 2px rgba(28,27,25,0.04), 0 8px 20px -12px rgba(28,27,25,0.18);
+  --shadow-pop: 0 20px 45px -18px rgba(28,27,25,0.35);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Inter',sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%, #FBEDE0 0%, transparent 45%),
+    radial-gradient(circle at 88% 92%, #EFF6F1 0%, transparent 40%),
+    var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:28px 16px 60px;
+}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif; margin:0;}
+p{margin:0;}
+button{font-family:'Inter',sans-serif; cursor:pointer;}
+::-webkit-scrollbar{width:0; height:0;}
+
+/* ---------- Top switcher ---------- */
+.top-shell{width:100%; max-width:1180px; display:flex; flex-direction:column; align-items:center; gap:22px;}
+.brand-row{display:flex; align-items:center; gap:12px; margin-bottom:2px;}
+.brand-mark{width:34px; height:34px; border-radius:10px; background:var(--ink); display:flex; align-items:center; justify-content:center;}
+.brand-mark span{color:#fff; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px;}
+.brand-row h1{font-size:19px; font-weight:700; letter-spacing:-0.01em;}
+.brand-row .sub{color:var(--ink-soft); font-size:13px; margin-top:1px;}
+
+.role-switch{
+  display:flex; background:var(--surface); border:1px solid var(--line); border-radius:100px;
+  padding:4px; gap:2px; box-shadow:var(--shadow-card);
+}
+.role-switch button{
+  border:none; background:transparent; padding:9px 20px; border-radius:100px;
+  font-size:13.5px; font-weight:600; color:var(--ink-soft); transition:.15s;
+}
+.role-switch button.active{background:var(--ink); color:#fff;}
+
+.stage{width:100%; display:flex; justify-content:center; align-items:flex-start; gap:40px; flex-wrap:wrap;}
+
+/* ---------- Phone frame ---------- */
+.phone{
+  width:380px; height:790px; background:#111; border-radius:46px; padding:14px;
+  box-shadow:var(--shadow-pop); position:relative; flex-shrink:0;
+}
+.phone-notch{
+  position:absolute; top:14px; left:50%; transform:translateX(-50%);
+  width:120px; height:22px; background:#111; border-radius:0 0 16px 16px; z-index:5;
+}
+.screen{
+  width:100%; height:100%; background:var(--surface); border-radius:32px; overflow:hidden;
+  position:relative; display:flex; flex-direction:column;
+}
+.screen-scroll{flex:1; overflow-y:auto; overflow-x:hidden;}
+.screen-scroll::-webkit-scrollbar{display:none;}
+
+/* status bar */
+.statusbar{height:34px; display:flex; align-items:center; justify-content:space-between; padding:0 26px; font-size:12px; font-weight:600; color:var(--ink); flex-shrink:0;}
+
+/* app bar */
+.appbar{display:flex; align-items:center; gap:12px; padding:6px 18px 14px; flex-shrink:0;}
+.appbar h2{font-size:19px; font-weight:700; letter-spacing:-0.01em;}
+.iconbtn{
+  width:36px; height:36px; border-radius:11px; border:1px solid var(--line); background:var(--surface);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.iconbtn:active{background:var(--bg);}
+
+/* bottom nav */
+.bottomnav{
+  display:flex; border-top:1px solid var(--line); background:var(--surface); flex-shrink:0; padding:8px 6px 12px;
+}
+.navitem{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; border:none; background:none; padding:6px 0;}
+.navitem span{font-size:10.5px; font-weight:600; color:var(--ink-faint);}
+.navitem.active span{color:var(--accent);}
+.navitem svg{stroke:var(--ink-faint);}
+.navitem.active svg{stroke:var(--accent);}
+
+/* ---------- generic components ---------- */
+.px{padding-left:18px; padding-right:18px;}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-card);}
+.btn-primary{
+  width:100%; background:var(--accent); color:#fff; border:none; border-radius:var(--radius-sm);
+  padding:15px; font-size:15px; font-weight:700; letter-spacing:-0.01em; display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-primary:active{background:var(--accent-dark);}
+.btn-primary[disabled]{background:var(--ink-faint); pointer-events:none;}
+.btn-secondary{
+  width:100%; background:var(--surface); color:var(--ink); border:1.5px solid var(--line-strong); border-radius:var(--radius-sm);
+  padding:14px; font-size:14.5px; font-weight:600;
+}
+.btn-ghost{background:none; border:none; color:var(--accent); font-weight:700; font-size:14px;}
+.field{margin-bottom:14px;}
+.field label{font-size:12.5px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:6px;}
+.field input{
+  width:100%; border:1.5px solid var(--line-strong); border-radius:var(--radius-sm); padding:13px 14px;
+  font-size:14.5px; font-family:'Inter',sans-serif; color:var(--ink); background:var(--bg);
+}
+.field input:focus{outline:none; border-color:var(--accent);}
+.badge{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:100px;}
+.badge.green{background:var(--green-wash); color:var(--green);}
+.badge.amber{background:var(--amber-wash); color:var(--amber);}
+.badge.red{background:var(--red-wash); color:var(--red);}
+.badge.ink{background:var(--bg); color:var(--ink-soft);}
+.divider{height:1px; background:var(--line); margin:16px 0;}
+.chip{padding:8px 15px; border-radius:100px; border:1.5px solid var(--line-strong); font-size:13px; font-weight:600; color:var(--ink-soft); background:var(--surface); white-space:nowrap;}
+.chip.active{background:var(--ink); border-color:var(--ink); color:#fff;}
+
+/* token stub - signature motif */
+.token-stub{
+  position:relative; background:var(--ink); color:#fff; border-radius:20px; padding:26px 22px 22px;
+  overflow:hidden;
+}
+.token-stub .perf{
+  position:absolute; left:0; right:0; bottom:64px; height:0; border-top:2px dashed rgba(255,255,255,0.25);
+}
+.token-stub .notch{position:absolute; bottom:58px; width:20px; height:20px; background:var(--bg); border-radius:50%;}
+.token-stub .notch.l{left:-10px;} .token-stub .notch.r{right:-10px;}
+.token-num{font-family:'Space Grotesk',sans-serif; font-size:46px; font-weight:700; letter-spacing:0.02em;}
+
+/* animations - minimal, purposeful only */
+@keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+.screen-scroll > *{animation:fadeIn .28s ease;}
+@keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.45;}}
+.pulse-dot{animation:pulse 1.6s ease infinite;}
+
+/* seat grid */
+.seat-dot{width:15px; height:15px; border-radius:5px;}
+.seat-dot.avail{background:var(--green);}
+.seat-dot.occ{background:var(--red);}
+.seat-dot.res{background:var(--amber);}
+
+/* toast */
+.toast{
+  position:absolute; left:16px; right:16px; bottom:96px; background:var(--ink); color:#fff; padding:13px 16px;
+  border-radius:14px; font-size:13.5px; font-weight:600; display:flex; align-items:center; gap:10px;
+  box-shadow:var(--shadow-pop); z-index:50; animation:fadeIn .25s ease;
+}
+
+/* ---------- Desktop panel (staff / admin) ---------- */
+.panel{
+  width:800px; max-width:92vw; min-height:790px; background:var(--surface); border-radius:24px; border:1px solid var(--line);
+  box-shadow:var(--shadow-pop); overflow:hidden; display:flex; flex-direction:column;
+}
+.panel-topbar{display:flex; align-items:center; justify-content:space-between; padding:18px 26px; border-bottom:1px solid var(--line); flex-shrink:0;}
+.panel-body{flex:1; overflow-y:auto; padding:24px 26px 40px;}
+.panel-tabs{display:flex; gap:6px; padding:0 26px; border-bottom:1px solid var(--line); flex-shrink:0;}
+.panel-tab{padding:13px 6px; margin-right:20px; font-size:13.5px; font-weight:600; color:var(--ink-faint); border-bottom:2.5px solid transparent; background:none; border-top:none; border-left:none; border-right:none;}
+.panel-tab.active{color:var(--ink); border-bottom-color:var(--accent);}
+.stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+.stat-card{background:var(--bg); border:1px solid var(--line); border-radius:var(--radius-md); padding:16px;}
+.stat-card .num{font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700;}
+.stat-card .lbl{font-size:12px; color:var(--ink-soft); font-weight:600; margin-top:2px;}
+table{width:100%; border-collapse:collapse;}
+th{text-align:left; font-size:11.5px; color:var(--ink-faint); font-weight:700; text-transform:none; padding:10px 8px; border-bottom:1px solid var(--line);}
+td{padding:12px 8px; font-size:13.5px; border-bottom:1px solid var(--line);}
+.bar-row{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+.bar-track{flex:1; height:10px; background:var(--bg); border-radius:6px; overflow:hidden;}
+.bar-fill{height:100%; background:var(--accent); border-radius:6px;}
+
+@media (max-width: 860px){
+  .stage{flex-direction:column; align-items:center;}
+}
+</style>
+</head>
+<body>
+
+<div class="top-shell">
+  <div class="brand-row">
+    <div class="brand-mark"><span>C</span></div>
+    <div>
+      <h1>Smart Cafeteria — Campus Café</h1>
+      <div class="sub">Clickable product prototype · Student app, Staff dashboard, Admin dashboard</div>
+    </div>
+  </div>
+  <div class="role-switch" id="roleSwitch"></div>
+  <div class="stage" id="stage"></div>
+</div>
+
+<script>
+/* ============================= DATA / STATE ============================= */
+const ICONS = {
+  home:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4h4v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg>`,
+  menu:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>`,
+  orders:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>`,
+  seats:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5"/><path d="M4 11h16v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M6 16v3M18 16v3"/></svg>`,
+  profile:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4-5.6 7-5.6s5.8 1.8 7 5.6"/></svg>`,
+  back:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`,
+  search:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>`,
+  cart:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21 7H6"/></svg>`,
+  qr:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M20 14v.01M14 20h3M20 20v.01"/></svg>`,
+  bell:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>`,
+  check:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+  chevron:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`,
+  clock:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
+  plus:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  minus:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>`,
+  logout:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>`,
+  chair:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5"/><path d="M4 11h16v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M6 16v3M18 16v3"/></svg>`,
+};
+
+const MENU = [
+  {id:1, name:"Veg Sandwich", desc:"Fresh vegetable sandwich, grilled with mint chutney", price:50, cat:"Snacks", emoji:"🥪", color:"#FBE7C6", avail:true, popular:true},
+  {id:2, name:"Masala Dosa", desc:"Crispy rice crepe with spiced potato filling", price:60, cat:"Breakfast", emoji:"🥞", color:"#F6D9B0", avail:true, popular:true},
+  {id:3, name:"Veg Burger", desc:"Grilled patty, cheese, lettuce in a soft bun", price:70, cat:"Snacks", emoji:"🍔", color:"#F3D8CE", avail:true, popular:true},
+  {id:4, name:"Paneer Roll", desc:"Spiced paneer wrapped in soft rumali roti", price:80, cat:"Meals", emoji:"🌯", color:"#E9DCC9", avail:true, popular:false},
+  {id:5, name:"Idli Sambar", desc:"Steamed rice cakes with sambar & chutney", price:40, cat:"Breakfast", emoji:"🍚", color:"#EAE3D2", avail:true, popular:false},
+  {id:6, name:"Tea", desc:"Freshly brewed masala chai", price:15, cat:"Beverages", emoji:"🍵", color:"#E3D2B8", avail:true, popular:false},
+  {id:7, name:"Coffee", desc:"Hot filter coffee, served strong", price:25, cat:"Beverages", emoji:"☕", color:"#DCC7AE", avail:true, popular:true},
+  {id:8, name:"Fresh Lime", desc:"Chilled sweet & salt lime water", price:30, cat:"Beverages", emoji:"🍋", color:"#EFEAC2", avail:false, popular:false},
+];
+const CATEGORIES = ["All","Breakfast","Meals","Snacks","Beverages"];
+
+const REFILL_POLICY = [
+  {item:"Rice", policy:"1 Free Refill", tone:"amber"},
+  {item:"Dal", policy:"Unlimited Refill", tone:"green"},
+  {item:"Chapati", policy:"2 Free Refills", tone:"amber"},
+  {item:"Sambar", policy:"Unlimited Refill", tone:"green"},
+  {item:"Extra Refill (any item)", policy:"₹10 / serving", tone:"ink"},
+];
+
+const SEAT_TABLES = [
+  {id:1, total:4, occupied:2},
+  {id:2, total:4, occupied:4},
+  {id:3, total:4, occupied:1},
+  {id:4, total:4, occupied:4},
+  {id:5, total:6, occupied:3, reserved:1},
+  {id:6, total:4, occupied:0},
+  {id:7, total:4, occupied:3},
+  {id:8, total:6, occupied:5},
+];
+
+const ORDER_STAGES = ["Order Placed","Accepted","Preparing","Ready","Collected"];
+
+// central mutable state
+const S = {
+  role: 'student',
+  screen: 'splash',
+  history: [],
+  student: {
+    name:"Shivam", cid:"A700110826002", email:"shivam.parange@s.amity.edu",
+    cart: {}, // id -> qty
+    activeCategory: "All",
+    search: "",
+    selectedFoodId: null,
+    orders: [
+      {token:"A018", date:"28 Aug", items:[{name:"Coffee",qty:1},{name:"Veg Sandwich",qty:1}], amount:65, status:"Collected"},
+      {token:"A011", date:"25 Aug", items:[{name:"Masala Dosa",qty:1}], amount:60, status:"Collected"},
+    ],
+    notif: [],
+  },
+  order: null, // the live order object, shared reference with staff.orders
+  staff: {
+    name:"Rakesh Menon", id:"STF-014",
+    orders: [
+      {token:"A021", student:"Aisha R.", items:[{name:"Paneer Roll",qty:1},{name:"Tea",qty:1}], amount:95, time:"9:41 AM", paid:true, status:"Preparing", counter:1},
+      {token:"A022", student:"Devansh P.", items:[{name:"Masala Dosa",qty:2}], amount:120, time:"9:44 AM", paid:true, status:"New", counter:2},
+      {token:"A023", student:"Meera S.", items:[{name:"Veg Burger",qty:1},{name:"Fresh Lime",qty:1}], amount:100, time:"9:46 AM", paid:true, status:"New", counter:1},
+      {token:"A019", student:"Kunal T.", items:[{name:"Idli Sambar",qty:2}], amount:80, time:"9:30 AM", paid:true, status:"Ready", counter:3},
+      {token:"A017", student:"Priya N.", items:[{name:"Veg Sandwich",qty:1},{name:"Coffee",qty:1}], amount:75, time:"9:12 AM", paid:true, status:"Collected", counter:2},
+    ],
+    ordersTab: "New",
+    seatingSelected: null,
+  },
+  seats: JSON.parse(JSON.stringify(SEAT_TABLES)),
+  admin: {
+    tab: "dashboard",
+    menu: JSON.parse(JSON.stringify(MENU)),
+  },
+  toast: null,
+};
+
+function totalSeats(){ return S.seats.reduce((a,t)=>a+t.total,0); }
+function availSeats(){ return S.seats.reduce((a,t)=>a + (t.total - t.occupied - (t.reserved||0)),0); }
+
+function showToast(msg){
+  S.toast = msg;
+  render();
+  setTimeout(()=>{ S.toast=null; render(); }, 2200);
+}
+
+/* ============================= NAVIGATION ============================= */
+function go(screen, opts){
+  opts = opts || {};
+  if(!opts.replace) S.history.push(S.screen);
+  S.screen = screen;
+  window.scrollTo(0,0);
+  render();
+}
+function goBack(){
+  const prev = S.history.pop();
+  S.screen = prev || (S.role==='student'?'home': S.role==='staff'?'staff-dashboard':'admin-dashboard');
+  render();
+}
+function switchRole(role){
+  S.role = role;
+  S.history = [];
+  if(role==='student') S.screen = 'splash';
+  if(role==='staff') S.screen = 'staff-login';
+  if(role==='admin') S.screen = 'admin-dashboard';
+  render();
+}
+
+/* ============================= STUDENT ACTIONS ============================= */
+function cartCount(){ return Object.values(S.student.cart).reduce((a,b)=>a+b,0); }
+function cartTotal(){
+  let t=0;
+  for(const id in S.student.cart){ const item = MENU.find(m=>m.id==id); t += item.price * S.student.cart[id]; }
+  return t;
+}
+function addToCart(id, qty){
+  qty = qty || 1;
+  S.student.cart[id] = (S.student.cart[id]||0) + qty;
+  if(S.student.cart[id] <= 0) delete S.student.cart[id];
+  render();
+}
+
+function placeOrder(){
+  const items = Object.entries(S.student.cart).map(([id,qty])=>{
+    const m = MENU.find(x=>x.id==id);
+    return {name:m.name, qty, price:m.price};
+  });
+  const total = cartTotal();
+  const token = "A0" + (24 + Math.floor(Math.random()*5));
+  const order = {
+    token, items, amount: total, status:"Preparing", counter: 2,
+    etaMinutes: 8, placedAt: Date.now(), student: S.student.name
+  };
+  S.order = order;
+  S.staff.orders.unshift({
+    token: order.token, student: S.student.name, items: order.items.map(i=>({name:i.name,qty:i.qty})),
+    amount: order.amount, time: "Just now", paid:true, status:"Preparing", counter: order.counter
+  });
+  S.student.cart = {};
+  go('confirmation', {replace:true});
+}
+
+function markOrderReady(){
+  if(S.order){ S.order.status = "Ready"; }
+  const so = S.staff.orders.find(o=>o.token === (S.order && S.order.token));
+  if(so) so.status = "Ready";
+  S.student.notif.unshift({token:S.order.token, msg:`Order ${S.order.token} is ready for collection at Counter ${S.order.counter}.`});
+}
+
+/* ============================= STAFF ACTIONS ============================= */
+const STAFF_FLOW = {"New":"Preparing","Preparing":"Ready","Ready":"Collected"};
+const STAFF_ACTION_LABEL = {"New":"Accept & Start Preparing","Preparing":"Mark Ready","Ready":"Mark Collected"};
+
+function staffAdvance(token){
+  const o = S.staff.orders.find(x=>x.token===token);
+  if(!o) return;
+  const next = STAFF_FLOW[o.status];
+  if(!next) return;
+  o.status = next;
+  if(S.order && S.order.token === token) S.order.status = next;
+  if(next === "Ready" && S.order && S.order.token === token){
+    S.student.notif.unshift({token, msg:`Order ${token} is ready for collection at Counter ${o.counter}.`});
+  }
+  if(next === "Collected"){
+    S.student.orders.unshift({token:o.token, date:"Today", items:o.items, amount:o.amount, status:"Collected"});
+  }
+  showToast(`Token ${token} → ${next}`);
+}
+
+function staffSetSeat(tableId, seatIdx, newState){
+  const t = S.seats.find(x=>x.id===tableId);
+  if(!t) return;
+  // simplistic: adjust occupied/reserved counts based on click cycling
+  render();
+}
+
+/* ============================= RENDER HELPERS ============================= */
+function esc(s){ return s; }
+
+function foodImg(item, size){
+  size = size || 54;
+  return `<div style="width:${size}px;height:${size}px;flex-shrink:0;border-radius:14px;background:${item.color};display:flex;align-items:center;justify-content:center;font-size:${size*0.5}px;">${item.emoji}</div>`;
+}
+
+function statusBadge(status){
+  const map = {
+    "New":"amber","Preparing":"amber","Ready":"green","Collected":"ink",
+    "Available":"green","Occupied":"red","Reserved":"amber",
+  };
+  const tone = map[status] || "ink";
+  return `<span class="badge ${tone}">${status}</span>`;
+}
+
+/* ============================= STUDENT SCREENS ============================= */
+
+function scr_splash(){
+  setTimeout(()=>{ if(S.screen==='splash') go('login',{replace:true}); }, 1400);
+  return `
+  <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:linear-gradient(180deg,#fff 0%, #FCEEE4 100%);">
+    <div style="width:76px;height:76px;border-radius:22px;background:var(--ink);display:flex;align-items:center;justify-content:center;">
+      <span style="color:#fff;font-family:'Space Grotesk';font-weight:700;font-size:32px;">C</span>
+    </div>
+    <div style="text-align:center;">
+      <h1 style="font-size:24px;">Campus Café</h1>
+      <p style="color:var(--ink-soft); font-size:14px; margin-top:6px;">Order Smart. Eat Fast.</p>
+    </div>
+    <div style="width:26px;height:26px;border:3px solid var(--line-strong); border-top-color:var(--accent); border-radius:50%; margin-top:14px; animation:spin 0.9s linear infinite;"></div>
+  </div>
+  <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+  `;
+}
+
+function scr_login(){
+  return `
+  <div class="screen-scroll px" style="padding-top:60px;">
+    <div style="width:52px;height:52px;border-radius:16px;background:var(--ink);display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
+      <span style="color:#fff;font-family:'Space Grotesk';font-weight:700;font-size:22px;">C</span>
+    </div>
+    <h2 style="font-size:23px; margin-bottom:4px;">Welcome back</h2>
+    <p style="color:var(--ink-soft); font-size:13.5px; margin-bottom:26px;">Log in to skip the queue at Campus Café.</p>
+    <div class="field"><label>College Email / Student ID</label><input placeholder="shivam.parange@s.amity.edu" value="shivam.parange@s.amity.edu"/></div>
+    <div class="field"><label>Password</label><input type="password" placeholder="••••••••" value="••••••••"/></div>
+    <div style="text-align:right; margin-bottom:18px;"><button class="btn-ghost" style="font-size:12.5px;" onclick="showToast('Password reset link sent')">Forgot Password?</button></div>
+    <button class="btn-primary" onclick="go('home',{replace:true})">Login</button>
+    <div style="display:flex; align-items:center; gap:10px; margin:18px 0;">
+      <div style="flex:1;height:1px;background:var(--line);"></div><span style="color:var(--ink-faint); font-size:12px;">or</span><div style="flex:1;height:1px;background:var(--line);"></div>
+    </div>
+    <button class="btn-secondary" onclick="go('home',{replace:true})">Continue with College ID</button>
+    <p style="text-align:center; font-size:13px; color:var(--ink-soft); margin-top:22px;">New here? <span style="color:var(--accent); font-weight:700;" onclick="showToast('Account creation coming soon')">Create Account</span></p>
+  </div>`;
+}
+
+function scr_home(){
+  const crowd = availSeats() < 10 ? {label:"Busy", tone:"amber"} : {label:"Comfortable", tone:"green"};
+  const popular = MENU.filter(m=>m.popular);
+  return `
+  <div class="screen-scroll">
+    <div class="px" style="padding-top:18px; display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <div style="font-size:12px; color:var(--ink-soft); font-weight:600;">${S.order ? 'Track your order below' : 'Good Morning'}</div>
+        <h2 style="font-size:21px; margin-top:2px;">${S.order ? 'You have an active order' : 'Good Morning, '+S.student.name+' 👋'}</h2>
+      </div>
+      <button class="iconbtn" style="position:relative;" onclick="go('orders')">
+        ${ICONS.bell}
+        ${S.student.notif.length? `<span style="position:absolute; top:-4px; right:-4px; width:9px; height:9px; background:var(--accent); border-radius:50%; border:2px solid #fff;"></span>`:''}
+      </button>
+    </div>
+
+    <div class="px" style="margin-top:14px;">
+      <div class="badge green"><span class="pulse-dot" style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;"></span> Cafeteria Open · ${crowd.label}</div>
+    </div>
+
+    <div class="px" style="margin-top:16px;">
+      <button onclick="go('qr-scan')" style="width:100%; border:none; background:linear-gradient(135deg,#232120,#3a3532); border-radius:18px; padding:18px; display:flex; align-items:center; gap:14px; text-align:left;">
+        <div style="width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;">${ICONS.qr.replace(/stroke-width="2"/,'stroke="#fff" stroke-width="2"')}</div>
+        <div style="flex:1;">
+          <div style="color:#fff; font-weight:700; font-size:14.5px;">Quick Scan QR</div>
+          <div style="color:rgba(255,255,255,0.6); font-size:12px; margin-top:1px;">Scan at the counter to start ordering</div>
+        </div>
+        <span style="color:#fff;">${ICONS.chevron}</span>
+      </button>
+    </div>
+
+    <div class="px" style="margin-top:14px;">
+      <div class="card" style="padding:13px 14px; display:flex; align-items:center; gap:10px;" onclick="go('menu')">
+        ${ICONS.search}<span style="color:var(--ink-faint); font-size:13.5px;">Search food, e.g. "dosa"</span>
+      </div>
+    </div>
+
+    <div class="px" style="margin-top:20px; display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:15px;">Categories</h3>
+    </div>
+    <div class="px" style="display:flex; gap:9px; overflow-x:auto; margin-top:10px; padding-bottom:4px;">
+      ${CATEGORIES.filter(c=>c!=='All').map(c=>`
+        <button class="chip" onclick="S.student.activeCategory='${c}'; go('menu')">${c}</button>
+      `).join('')}
+    </div>
+
+    <div class="px" style="margin-top:20px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="card" style="padding:14px;" onclick="go('orders')">
+        <div style="font-size:12px; color:var(--ink-soft); font-weight:600;">Orders</div>
+        <div style="font-size:13.5px; font-weight:700; margin-top:8px; line-height:1.35;">${S.order? 'Track your current order':'No active order'}</div>
+      </div>
+      <div class="card" style="padding:14px;" onclick="go('seats')">
+        <div style="font-size:12px; color:var(--ink-soft); font-weight:600;">Seats</div>
+        <div style="font-size:13.5px; font-weight:700; margin-top:8px;">${availSeats()} seats available</div>
+      </div>
+      <div class="card" style="padding:14px; grid-column:1 / -1;" onclick="go('refill')">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:12px; color:var(--ink-soft); font-weight:600;">Refill</div>
+            <div style="font-size:13.5px; font-weight:700; margin-top:8px;">View today's refill policy</div>
+          </div>
+          <span style="color:var(--ink-faint);">${ICONS.chevron}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="px" style="margin-top:22px; display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:15px;">Popular right now</h3>
+      <button class="btn-ghost" style="font-size:12.5px;" onclick="go('menu')">See menu</button>
+    </div>
+    <div class="px" style="display:flex; gap:12px; overflow-x:auto; margin-top:12px; padding-bottom:26px;">
+      ${popular.map(m=>`
+        <div style="width:130px; flex-shrink:0;" onclick="S.student.selectedFoodId=${m.id}; go('food-detail')">
+          <div style="width:130px;height:100px;border-radius:16px;background:${m.color};display:flex;align-items:center;justify-content:center;font-size:40px;">${m.emoji}</div>
+          <div style="font-size:13px; font-weight:700; margin-top:8px;">${m.name}</div>
+          <div style="font-size:12.5px; color:var(--ink-soft); margin-top:2px;">₹${m.price}</div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+  ${bottomNav('home')}
+  `;
+}
+
+function bottomNav(active){
+  const items = [
+    {k:'home', label:'Home', screen:'home'},
+    {k:'menu', label:'Menu', screen:'menu'},
+    {k:'orders', label:'Orders', screen:'orders'},
+    {k:'seats', label:'Seats', screen:'seats'},
+    {k:'profile', label:'Profile', screen:'profile'},
+  ];
+  return `<div class="bottomnav">
+    ${items.map(it=>`
+      <button class="navitem ${active===it.k?'active':''}" onclick="go('${it.screen}',{replace:true})">
+        ${ICONS[it.k]}<span>${it.label}</span>
+      </button>
+    `).join('')}
+  </div>`;
+}
+
+function topBar(title, onBack, right){
+  return `<div class="appbar">
+    ${onBack?`<button class="iconbtn" onclick="${onBack}">${ICONS.back}</button>`:''}
+    <h2 style="flex:1;">${title}</h2>
+    ${right||''}
+  </div>`;
+}
+
+function scr_qrscan(){
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Scan QR', "goBack()")}
+    <div class="screen-scroll px" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-top:10px;">
+      <div style="width:250px;height:250px;border-radius:26px;background:#141312; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+        <div style="position:absolute; inset:18px; border:2.5px solid rgba(255,255,255,0.25); border-radius:16px;"></div>
+        <div style="position:absolute; left:18px; right:18px; height:2px; background:var(--accent); top:50%; box-shadow:0 0 12px var(--accent); animation:scanmove 1.8s ease-in-out infinite;"></div>
+        <span style="color:rgba(255,255,255,0.35); font-size:60px;">${ICONS.qr.replace(/width="20" height="20"/,'width="70" height="70"').replace('stroke-width="2"','stroke="rgba(255,255,255,0.35)" stroke-width="1.4"')}</span>
+      </div>
+      <style>@keyframes scanmove{0%,100%{top:14%} 50%{top:86%}}</style>
+      <p style="margin-top:26px; font-size:14.5px; font-weight:600;">Scan the Campus Café QR code<br/>to start ordering.</p>
+      <button class="btn-primary" style="margin-top:22px;" onclick="showToast('QR detected — opening menu'); setTimeout(()=>go('menu',{replace:true}),400)">Simulate Scan</button>
+      <button class="btn-ghost" style="margin-top:16px;" onclick="go('menu',{replace:true})">Enter cafeteria manually</button>
+    </div>
+  </div>`;
+}
+
+function scr_menu(){
+  const q = S.student.search.toLowerCase();
+  const items = MENU.filter(m => (S.student.activeCategory==='All' || m.cat===S.student.activeCategory) && m.name.toLowerCase().includes(q));
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Campus Café Menu', S.history.length?"goBack()":null)}
+    <div class="screen-scroll">
+      <div class="px">
+        <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+          ${ICONS.search}
+          <input oninput="S.student.search=this.value; renderMenuList();" id="menuSearch" value="${S.student.search}" placeholder="Search food..." style="border:none; outline:none; flex:1; font-size:13.5px; font-family:'Inter';"/>
+        </div>
+      </div>
+      <div class="px" style="display:flex; gap:9px; overflow-x:auto; margin-top:14px; padding-bottom:2px;">
+        ${CATEGORIES.map(c=>`<button class="chip ${S.student.activeCategory===c?'active':''}" onclick="S.student.activeCategory='${c}'; render();">${c}</button>`).join('')}
+      </div>
+      <div class="px" id="menuList" style="display:flex; flex-direction:column; gap:10px; margin-top:16px; padding-bottom:${cartCount()?90:24}px;">
+        ${renderMenuItems(items)}
+      </div>
+    </div>
+    ${cartCount() ? `
+      <div style="position:absolute; left:16px; right:16px; bottom:16px;">
+        <button class="btn-primary" style="justify-content:space-between; padding:15px 18px;" onclick="go('cart')">
+          <span style="display:flex; align-items:center; gap:8px;">${ICONS.cart} ${cartCount()} item${cartCount()>1?'s':''} • ₹${cartTotal()}</span>
+          <span>View Cart ${ICONS.chevron}</span>
+        </button>
+      </div>` : ''}
+  </div>`;
+}
+function renderMenuItems(items){
+  if(!items.length) return `<div style="text-align:center; color:var(--ink-faint); padding:40px 0; font-size:13.5px;">No items match your search.</div>`;
+  return items.map(m=>`
+    <div class="card" style="padding:13px; display:flex; gap:12px; align-items:center; ${!m.avail?'opacity:0.55;':''}" onclick="${m.avail?`S.student.selectedFoodId=${m.id}; go('food-detail')`:''}">
+      ${foodImg(m)}
+      <div style="flex:1;">
+        <div style="font-size:14.5px; font-weight:700;">${m.name}</div>
+        <div style="font-size:12px; color:var(--ink-soft); margin-top:2px; line-height:1.35;">${m.desc}</div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+          <span style="font-size:14px; font-weight:700;">₹${m.price}</span>
+          ${!m.avail?`<span class="badge red">Sold out</span>`:''}
+        </div>
+      </div>
+      ${m.avail ? qtyControl(m.id) : ''}
+    </div>
+  `).join('');
+}
+function qtyControl(id){
+  const qty = S.student.cart[id]||0;
+  if(qty===0){
+    return `<button onclick="event.stopPropagation(); addToCart(${id},1)" style="border:1.5px solid var(--accent); color:var(--accent); background:var(--accent-wash); border-radius:10px; padding:8px 13px; font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:5px;">${ICONS.plus} Add</button>`;
+  }
+  return `<div style="display:flex; align-items:center; gap:10px; background:var(--accent); border-radius:10px; padding:6px 9px;" onclick="event.stopPropagation()">
+    <button onclick="addToCart(${id},-1)" style="background:none;border:none;color:#fff;display:flex;">${ICONS.minus}</button>
+    <span style="color:#fff; font-weight:700; font-size:13px; min-width:12px; text-align:center;">${qty}</span>
+    <button onclick="addToCart(${id},1)" style="background:none;border:none;color:#fff;display:flex;">${ICONS.plus}</button>
+  </div>`;
+}
+function renderMenuList(){
+  const el = document.getElementById('menuList');
+  const q = S.student.search.toLowerCase();
+  const items = MENU.filter(m => (S.student.activeCategory==='All' || m.cat===S.student.activeCategory) && m.name.toLowerCase().includes(q));
+  if(el) el.innerHTML = renderMenuItems(items);
+}
+
+function scr_fooddetail(){
+  const m = MENU.find(x=>x.id===S.student.selectedFoodId) || MENU[0];
+  const qty = S.student.cart[m.id]||0;
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('', "goBack()")}
+    <div class="screen-scroll px">
+      <div style="width:100%; height:190px; border-radius:20px; background:${m.color}; display:flex; align-items:center; justify-content:center; font-size:90px;">${m.emoji}</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:18px;">
+        <div>
+          <h2 style="font-size:21px;">${m.name}</h2>
+          <div style="color:var(--ink-soft); font-size:13px; margin-top:6px; line-height:1.5; max-width:220px;">${m.desc}</div>
+        </div>
+        <div style="font-size:20px; font-weight:700; font-family:'Space Grotesk';">₹${m.price}</div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:13px; font-weight:700; margin-bottom:10px;">Customization</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+        <span class="chip active">Regular</span><span class="chip">Extra Spicy</span><span class="chip">Less Oil</span>
+      </div>
+      <div class="field"><label>Special instructions (optional)</label><input placeholder="e.g. no onions"/></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin:18px 0 90px;">
+        <span style="font-size:13.5px; font-weight:600; color:var(--ink-soft);">Quantity</span>
+        <div style="display:flex; align-items:center; gap:16px; background:var(--bg); border-radius:12px; padding:8px 14px;">
+          <button onclick="addToCart(${m.id},-1)" style="background:none;border:none;display:flex;">${ICONS.minus}</button>
+          <span style="font-weight:700; font-size:15px; min-width:16px; text-align:center;">${Math.max(qty,1)}</span>
+          <button onclick="addToCart(${m.id},1); ensureMinOne(${m.id})" style="background:none;border:none;display:flex;">${ICONS.plus}</button>
+        </div>
+      </div>
+    </div>
+    <div style="position:absolute; left:16px; right:16px; bottom:16px;">
+      <button class="btn-primary" onclick="ensureMinOne(${m.id}); showToast('Added to cart'); go('menu')">Add to Cart · ₹${m.price * Math.max(qty,1)}</button>
+    </div>
+  </div>`;
+}
+function ensureMinOne(id){ if(!S.student.cart[id]) S.student.cart[id]=1; }
+
+function scr_cart(){
+  const entries = Object.entries(S.student.cart);
+  const subtotal = cartTotal();
+  const tax = Math.round(subtotal*0.02);
+  const total = subtotal + tax;
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Your Cart', "goBack()")}
+    <div class="screen-scroll px" style="padding-bottom:${entries.length?200:24}px;">
+      ${entries.length===0? `<div style="text-align:center; color:var(--ink-faint); padding:60px 0; font-size:13.5px;">Your cart is empty.</div>` :
+      entries.map(([id,qty])=>{
+        const m = MENU.find(x=>x.id==id);
+        return `<div class="card" style="padding:12px; display:flex; gap:12px; align-items:center; margin-bottom:10px;">
+          ${foodImg(m,48)}
+          <div style="flex:1;">
+            <div style="font-size:13.5px; font-weight:700;">${m.name}</div>
+            <div style="font-size:12.5px; color:var(--ink-soft); margin-top:2px;">₹${m.price} each</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:9px; background:var(--bg); border-radius:10px; padding:6px 9px;">
+            <button onclick="addToCart(${m.id},-1)" style="background:none;border:none;display:flex;">${ICONS.minus}</button>
+            <span style="font-weight:700; font-size:13px; min-width:10px; text-align:center;">${qty}</span>
+            <button onclick="addToCart(${m.id},1)" style="background:none;border:none;display:flex;">${ICONS.plus}</button>
+          </div>
+        </div>`;
+      }).join('')}
+      ${entries.length? `
+        <button class="btn-secondary" style="margin-top:6px; margin-bottom:20px;" onclick="go('menu',{replace:true})">+ Add More Items</button>
+        <div class="card" style="padding:16px;">
+          <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:9px; color:var(--ink-soft);"><span>Subtotal</span><span>₹${subtotal}</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:9px; color:var(--ink-soft);"><span>Service charge (2%)</span><span>₹${tax}</span></div>
+          <div class="divider" style="margin:10px 0;"></div>
+          <div style="display:flex; justify-content:space-between; font-size:15.5px; font-weight:700;"><span>Total</span><span>₹${total}</span></div>
+        </div>
+      ` : ''}
+    </div>
+    ${entries.length? `<div style="position:absolute; left:16px; right:16px; bottom:16px;">
+      <button class="btn-primary" onclick="go('payment')">Proceed to Payment · ₹${total}</button>
+    </div>`:''}
+  </div>`;
+}
+
+function scr_payment(){
+  const subtotal = cartTotal();
+  const tax = Math.round(subtotal*0.02);
+  const total = subtotal + tax;
+  const entries = Object.entries(S.student.cart);
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Payment', "goBack()")}
+    <div class="screen-scroll px" style="padding-bottom:110px;">
+      <div class="card" style="padding:16px; margin-bottom:18px;">
+        <div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px;">ORDER SUMMARY</div>
+        ${entries.map(([id,qty])=>{ const m=MENU.find(x=>x.id==id); return `<div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:7px;"><span>${qty} × ${m.name}</span><span>₹${m.price*qty}</span></div>`}).join('')}
+        <div class="divider"></div>
+        <div style="display:flex; justify-content:space-between; font-size:15.5px; font-weight:700;"><span>Total Amount</span><span>₹${total}</span></div>
+      </div>
+      <div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px;">PAYMENT METHOD</div>
+      ${payOption('upi','UPI','Google Pay, PhonePe, Paytm & more')}
+      ${payOption('card','Card','Debit or Credit card')}
+      ${payOption('nb','Net Banking','All major banks supported')}
+    </div>
+    <div style="position:absolute; left:16px; right:16px; bottom:16px;">
+      <button class="btn-primary" onclick="placeOrder()">Pay ₹${total}</button>
+    </div>
+  </div>`;
+}
+function payOption(id,label,sub){
+  const selected = (S.student.payMethod||'upi')===id;
+  return `<div class="card" style="padding:14px; display:flex; align-items:center; gap:12px; margin-bottom:10px; border-color:${selected?'var(--accent)':'var(--line)'};" onclick="S.student.payMethod='${id}'; render();">
+    <div style="width:20px;height:20px;border-radius:50%; border:2px solid ${selected?'var(--accent)':'var(--line-strong)'}; display:flex; align-items:center; justify-content:center;">
+      ${selected?`<div style="width:10px;height:10px;border-radius:50%;background:var(--accent);"></div>`:''}
+    </div>
+    <div><div style="font-size:13.5px; font-weight:700;">${label}</div><div style="font-size:11.5px; color:var(--ink-soft); margin-top:1px;">${sub}</div></div>
+  </div>`;
+}
+
+function scr_confirmation(){
+  const o = S.order;
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Order Confirmed', null)}
+    <div class="screen-scroll px" style="text-align:center; padding-top:6px;">
+      <div style="width:60px;height:60px;border-radius:50%; background:var(--green-wash); display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">
+        <span style="color:var(--green);">${ICONS.check.replace('15','24').replace('15','24')}</span>
+      </div>
+      <h2 style="font-size:20px;">ORDER CONFIRMED</h2>
+      <p style="color:var(--ink-soft); font-size:13px; margin-top:5px;">Show this token at the counter</p>
+
+      <div class="token-stub" style="margin-top:22px; text-align:left;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:11px; opacity:0.6; font-weight:600;">TOKEN</div>
+            <div class="token-num">${o.token}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px; opacity:0.6; font-weight:600;">STATUS</div>
+            <div style="font-weight:700; font-size:13px; margin-top:3px; color:#FFD9A0;">${o.status}</div>
+          </div>
+        </div>
+        <div class="notch l"></div><div class="notch r"></div><div class="perf"></div>
+        <div style="padding-top:16px;">
+          ${o.items.map(i=>`<div style="display:flex; justify-content:space-between; font-size:13px; opacity:0.9; margin-bottom:5px;"><span>${i.qty} × ${i.name}</span><span>₹${i.price*i.qty}</span></div>`).join('')}
+          <div style="display:flex; justify-content:space-between; margin-top:10px; padding-top:10px; border-top:1px dashed rgba(255,255,255,0.2);">
+            <span style="font-size:13px; opacity:0.8;">Total</span><span style="font-weight:700;">₹${o.amount}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:18px; color:var(--ink-soft); font-size:13px;">
+        ${ICONS.clock} Estimated preparation: ${o.etaMinutes}–${o.etaMinutes+2} minutes
+      </div>
+    </div>
+    <div class="px" style="position:absolute; left:0; right:0; bottom:16px;">
+      <button class="btn-primary" onclick="go('tracking')">Track Order</button>
+    </div>
+  </div>`;
+}
+
+function scr_tracking(){
+  const o = S.order;
+  if(!o) return `<div class="screen-scroll px" style="padding-top:60px; text-align:center; color:var(--ink-faint);">No active order.</div>${bottomNav('orders')}`;
+  const stageIdx = ORDER_STAGES.indexOf(o.status);
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Order Tracking', "goBack()")}
+    <div class="screen-scroll px" style="padding-bottom:24px;">
+      <div class="card" style="padding:16px; display:flex; justify-content:space-between; align-items:center; margin-bottom:22px;">
+        <div>
+          <div style="font-size:11.5px; color:var(--ink-soft); font-weight:600;">TOKEN</div>
+          <div style="font-family:'Space Grotesk'; font-size:22px; font-weight:700;">${o.token}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11.5px; color:var(--ink-soft); font-weight:600;">COUNTER</div>
+          <div style="font-size:18px; font-weight:700;">${o.counter}</div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:0;">
+        ${ORDER_STAGES.map((s,i)=>{
+          const done = i < stageIdx || (i===stageIdx && s==='Collected');
+          const current = i===stageIdx;
+          return `<div style="display:flex; gap:14px;">
+            <div style="display:flex; flex-direction:column; align-items:center;">
+              <div style="width:26px;height:26px;border-radius:50%; display:flex; align-items:center; justify-content:center; background:${i<=stageIdx?'var(--accent)':'var(--bg)'}; border:2px solid ${i<=stageIdx?'var(--accent)':'var(--line-strong)'};">
+                ${i<stageIdx? `<span style="color:#fff;">${ICONS.check}</span>` : i===stageIdx? `<div class="pulse-dot" style="width:8px;height:8px;border-radius:50%;background:#fff;"></div>` : ''}
+              </div>
+              ${i<ORDER_STAGES.length-1?`<div style="width:2px; flex:1; min-height:34px; background:${i<stageIdx?'var(--accent)':'var(--line)'};"></div>`:''}
+            </div>
+            <div style="padding-bottom:30px;">
+              <div style="font-size:14px; font-weight:${current?'700':'600'}; color:${i<=stageIdx?'var(--ink)':'var(--ink-faint)'};">${s}</div>
+              ${current?`<div style="font-size:12px; color:var(--ink-soft); margin-top:3px;">${s==='Ready'?'Please collect from counter '+o.counter:'In progress...'}</div>`:''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="card" style="padding:15px; margin-top:4px;">
+        <div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px;">ORDER ITEMS</div>
+        ${o.items.map(i=>`<div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:6px;"><span>${i.qty} × ${i.name}</span><span>₹${i.price*i.qty}</span></div>`).join('')}
+      </div>
+      ${o.status!=='Ready' && o.status!=='Collected' ? `<div style="display:flex; align-items:center; gap:8px; margin-top:14px; color:var(--ink-soft); font-size:12.5px; justify-content:center;">${ICONS.clock} Estimated wait: ${Math.max(1,o.etaMinutes-2)} minutes</div>`:''}
+      ${o.status==='Ready' ? `<button class="btn-primary" style="margin-top:16px;" onclick="go('ready')">View Ready Notification</button>`:''}
+    </div>
+  </div>`;
+}
+
+function scr_ready(){
+  const o = S.order;
+  return `
+  <div style="flex:1; display:flex; flex-direction:column; background:linear-gradient(180deg,#FFF8F1,#fff);">
+    ${topBar('', "goBack()")}
+    <div class="screen-scroll px" style="text-align:center; padding-top:20px;">
+      <div style="width:72px;height:72px;border-radius:50%; background:var(--accent-wash); display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:32px;">🔔</div>
+      <h2 style="font-size:20px;">Your order is ready!</h2>
+      <p style="color:var(--ink-soft); font-size:13.5px; margin-top:6px;">Please collect your order from Counter ${o.counter}.</p>
+      <div class="token-stub" style="margin-top:24px; text-align:center;">
+        <div style="font-size:11px; opacity:0.6; font-weight:600;">TOKEN</div>
+        <div class="token-num" style="text-align:center;">${o.token}</div>
+        <div class="notch l"></div><div class="notch r"></div><div class="perf"></div>
+        <div style="padding-top:16px; font-size:13px; opacity:0.85;">Counter ${o.counter} · ${o.items.reduce((a,i)=>a+i.qty,0)} items</div>
+      </div>
+    </div>
+    <div class="px" style="position:absolute; left:0; right:0; bottom:16px; display:flex; flex-direction:column; gap:10px;">
+      <button class="btn-primary" onclick="go('tracking')">View Order</button>
+      <button class="btn-secondary" onclick="go('feedback')">Collected — Rate your order</button>
+    </div>
+  </div>`;
+}
+
+function scr_feedback(){
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Rate Your Order', "goBack()")}
+    <div class="screen-scroll px" style="text-align:center; padding-top:20px;">
+      <div style="font-size:44px;">🍽️</div>
+      <h2 style="font-size:18px; margin-top:10px;">How was token ${S.order?S.order.token:''}?</h2>
+      <p style="color:var(--ink-soft); font-size:13px; margin-top:4px;">Your feedback helps Campus Café improve.</p>
+      <div style="display:flex; justify-content:center; gap:10px; margin-top:22px; font-size:30px;" id="starRow">
+        ${[1,2,3,4,5].map(n=>`<span onclick="setStars(${n})" id="star${n}" style="cursor:pointer; opacity:0.3;">★</span>`).join('')}
+      </div>
+      <div class="field" style="margin-top:26px; text-align:left;"><label>Add a comment (optional)</label><input placeholder="Great food, quick service!"/></div>
+    </div>
+    <div class="px" style="position:absolute; left:0; right:0; bottom:16px;">
+      <button class="btn-primary" onclick="showToast('Thanks for your feedback!'); go('home',{replace:true})">Submit Feedback</button>
+    </div>
+  </div>`;
+}
+function setStars(n){
+  for(let i=1;i<=5;i++){ document.getElementById('star'+i).style.opacity = i<=n?'1':'0.3'; document.getElementById('star'+i).style.color = i<=n?'var(--accent)':'inherit'; }
+}
+
+function scr_orders(){
+  const active = S.order && S.order.status!=='Collected';
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Orders', null)}
+    <div class="screen-scroll px" style="padding-bottom:24px;">
+      ${S.student.notif.length? `
+        <div class="card" style="padding:13px; margin-bottom:16px; border-color:var(--accent); background:var(--accent-wash);" onclick="go('ready')">
+          <div style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--accent-dark);">${ICONS.bell.replace('stroke-width="2"','stroke="var(--accent-dark)" stroke-width="2"')} ${S.student.notif[0].msg}</div>
+        </div>` : ''}
+      <div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px;">CURRENT ORDER</div>
+      ${active? orderCard(S.order.token, 'Today', S.order.items, S.order.amount, S.order.status, true) : `<div class="card" style="padding:16px; text-align:center; color:var(--ink-faint); font-size:13px; margin-bottom:20px;">No active order right now.</div>`}
+
+      <div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin:18px 0 10px;">PREVIOUS ORDERS</div>
+      ${S.student.orders.map(o=>orderCard(o.token,o.date,o.items,o.amount,o.status,false)).join('')}
+    </div>
+  </div>
+  ${bottomNav('orders')}
+  `;
+}
+function orderCard(token,date,items,amount,status,live){
+  return `<div class="card" style="padding:14px; margin-bottom:10px;" ${live?`onclick="go('tracking')"`:''}>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div style="font-weight:700; font-size:13.5px;">Token ${token}</div>
+      ${statusBadge(status)}
+    </div>
+    <div style="font-size:12.5px; color:var(--ink-soft); margin-bottom:6px;">${date}</div>
+    <div style="font-size:12.5px; color:var(--ink);">${items.map(i=>`${i.qty}×${i.name}`).join(', ')}</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+      <span style="font-size:13.5px; font-weight:700;">₹${amount}</span>
+      ${live?`<span class="btn-ghost" style="font-size:12px;">Track ${ICONS.chevron}</span>`:''}
+    </div>
+  </div>`;
+}
+
+function scr_seats(){
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Live Seat Availability', null)}
+    <div class="screen-scroll px" style="padding-bottom:24px;">
+      <div class="card" style="padding:16px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:700; font-size:15px;">Campus Café</div>
+          <div style="font-size:12.5px; color:var(--ink-soft); margin-top:2px;">${totalSeats()} total seats</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-family:'Space Grotesk'; font-size:24px; font-weight:700; color:var(--green);">${availSeats()}</div>
+          <div style="font-size:11.5px; color:var(--ink-soft); font-weight:600;">available</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:16px; margin-bottom:16px; font-size:12px; color:var(--ink-soft); font-weight:600;">
+        <div style="display:flex; align-items:center; gap:6px;"><span class="seat-dot avail"></span>Available</div>
+        <div style="display:flex; align-items:center; gap:6px;"><span class="seat-dot occ"></span>Occupied</div>
+        <div style="display:flex; align-items:center; gap:6px;"><span class="seat-dot res"></span>Reserved</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        ${S.seats.map(t=>{
+          const availC = t.total - t.occupied - (t.reserved||0);
+          const full = availC<=0;
+          return `<div class="card" style="padding:13px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+              <span style="font-weight:700; font-size:13px;">Table ${t.id}</span>
+              <span style="font-size:11.5px; font-weight:700; color:${full?'var(--red)':'var(--green)'};">${full?'Full':availC+'/'+t.total}</span>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${Array.from({length:t.total}).map((_,i)=>{
+                let cls='avail';
+                if(i < t.occupied) cls='occ';
+                else if(i < t.occupied + (t.reserved||0)) cls='res';
+                return `<span class="seat-dot ${cls}"></span>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="px" style="position:absolute; left:0; right:0; bottom:78px;">
+      <button class="btn-primary" onclick="showToast('Table 3 highlighted — 3 seats free')">Find a Seat</button>
+    </div>
+  </div>
+  ${bottomNav('seats')}
+  `;
+}
+
+function scr_refill(){
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar("Today's Refill Policy", "goBack()")}
+    <div class="screen-scroll px" style="padding-bottom:24px;">
+      ${REFILL_POLICY.map(r=>`
+        <div class="card" style="padding:14px 16px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:14px; font-weight:600;">${r.item}</span>
+          <span class="badge ${r.tone}">${r.policy}</span>
+        </div>
+      `).join('')}
+      <div style="background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:16px; font-size:12.5px; color:var(--ink-soft); line-height:1.5;">
+        ℹ️ Refill policies may vary by food item. Check the policy before requesting an additional serving.
+      </div>
+    </div>
+  </div>`;
+}
+
+function scr_profile(){
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Profile', null)}
+    <div class="screen-scroll px" style="padding-bottom:24px;">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:22px;">
+        <div style="width:56px;height:56px;border-radius:50%; background:var(--accent-wash); color:var(--accent-dark); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:20px;">S</div>
+        <div>
+          <div style="font-weight:700; font-size:16px;">${S.student.name} Parange</div>
+          <div style="font-size:12.5px; color:var(--ink-soft); margin-top:2px;">${S.student.cid} · ${S.student.email}</div>
+        </div>
+      </div>
+      ${profileRow('Order History','View all past orders', ()=>go('orders'))}
+      ${profileRow('Notifications', S.student.notif.length + ' new', ()=>go('orders'))}
+      ${profileRow('Payment Methods','UPI, Cards & more', ()=>showToast('Payment methods'))}
+      ${profileRow('Help & Support','FAQs and contact', ()=>showToast('Support chat opened'))}
+      <button class="btn-secondary" style="margin-top:20px; color:var(--red); border-color:var(--red-wash);" onclick="go('login',{replace:true}); S.history=[];">Logout</button>
+    </div>
+  </div>
+  ${bottomNav('profile')}
+  `;
+}
+function profileRow(title,sub,fn){
+  return `<div class="card" style="padding:14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;" onclick="(${fn.toString()})()">
+    <div><div style="font-size:13.5px; font-weight:700;">${title}</div><div style="font-size:12px; color:var(--ink-soft); margin-top:2px;">${sub}</div></div>
+    <span style="color:var(--ink-faint);">${ICONS.chevron}</span>
+  </div>`;
+}
+
+/* ============================= STAFF SCREENS (in phone) ============================= */
+function scr_staffLogin(){
+  return `
+  <div class="screen-scroll px" style="padding-top:70px;">
+    <div style="width:52px;height:52px;border-radius:16px;background:var(--ink);display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
+      <span style="color:#fff;font-family:'Space Grotesk';font-weight:700;font-size:22px;">C</span>
+    </div>
+    <h2 style="font-size:22px;">Staff Login</h2>
+    <p style="color:var(--ink-soft); font-size:13.5px; margin-top:5px; margin-bottom:26px;">Campus Café · Order Management</p>
+    <div class="field"><label>Staff ID</label><input value="STF-014"/></div>
+    <div class="field"><label>Password</label><input type="password" value="••••••••"/></div>
+    <button class="btn-primary" onclick="go('staff-dashboard',{replace:true})">Login</button>
+  </div>`;
+}
+function staffCounts(){
+  const os = S.staff.orders;
+  return {
+    New: os.filter(o=>o.status==='New').length,
+    Preparing: os.filter(o=>o.status==='Preparing').length,
+    Ready: os.filter(o=>o.status==='Ready').length,
+    Collected: os.filter(o=>o.status==='Collected').length,
+  };
+}
+function scr_staffDashboard(){
+  const c = staffCounts();
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Staff Dashboard', null, `<span class="badge green">On Duty</span>`)}
+    <div class="screen-scroll px" style="padding-bottom:24px;">
+      <p style="color:var(--ink-soft); font-size:13px; margin-bottom:16px;">Hi ${S.staff.name.split(' ')[0]}, here's today's counter status.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="card" style="padding:15px;" onclick="S.staff.ordersTab='New'; go('staff-orders')"><div class="badge amber" style="margin-bottom:8px;">New</div><div style="font-family:'Space Grotesk'; font-size:24px; font-weight:700;">${c.New}</div><div style="font-size:12px; color:var(--ink-soft);">orders waiting</div></div>
+        <div class="card" style="padding:15px;" onclick="S.staff.ordersTab='Preparing'; go('staff-orders')"><div class="badge amber" style="margin-bottom:8px;">Preparing</div><div style="font-family:'Space Grotesk'; font-size:24px; font-weight:700;">${c.Preparing}</div><div style="font-size:12px; color:var(--ink-soft);">in kitchen</div></div>
+        <div class="card" style="padding:15px;" onclick="S.staff.ordersTab='Ready'; go('staff-orders')"><div class="badge green" style="margin-bottom:8px;">Ready</div><div style="font-family:'Space Grotesk'; font-size:24px; font-weight:700;">${c.Ready}</div><div style="font-size:12px; color:var(--ink-soft);">for pickup</div></div>
+        <div class="card" style="padding:15px;" onclick="S.staff.ordersTab='Collected'; go('staff-orders')"><div class="badge ink" style="margin-bottom:8px;">Completed</div><div style="font-family:'Space Grotesk'; font-size:24px; font-weight:700;">${c.Collected+124}</div><div style="font-size:12px; color:var(--ink-soft);">today</div></div>
+      </div>
+
+      <div style="margin-top:20px; font-size:12.5px; font-weight:700; color:var(--ink-soft);">CAFETERIA OCCUPANCY</div>
+      <div class="card" style="padding:15px; margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:700; font-size:15px;">${totalSeats()-availSeats()} / ${totalSeats()} seats occupied</div>
+          <div style="font-size:12px; color:var(--ink-soft); margin-top:2px;">${availSeats()} seats currently free</div>
+        </div>
+        <button class="btn-ghost" style="font-size:12.5px;" onclick="go('staff-seating')">Manage ${ICONS.chevron}</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px;">
+        <button class="btn-secondary" onclick="go('staff-orders')">Manage Orders</button>
+        <button class="btn-secondary" onclick="go('staff-refill')">Refill Policy</button>
+      </div>
+    </div>
+  </div>`;
+}
+function scr_staffOrders(){
+  const tabs = ["New","Preparing","Ready","Collected"];
+  const list = S.staff.orders.filter(o=>o.status===S.staff.ordersTab);
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Order Management', "goBack()")}
+    <div style="display:flex; gap:8px; overflow-x:auto; padding:0 18px 12px;">
+      ${tabs.map(t=>`<button class="chip ${S.staff.ordersTab===t?'active':''}" onclick="S.staff.ordersTab='${t}'; render();">${t} (${S.staff.orders.filter(o=>o.status===t).length})</button>`).join('')}
+    </div>
+    <div class="screen-scroll px" style="padding-bottom:24px;">
+      ${list.length===0? `<div style="text-align:center; color:var(--ink-faint); padding:50px 0; font-size:13px;">No orders in this stage.</div>`:
+      list.map(o=>`
+        <div class="card" style="padding:14px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div style="font-weight:700; font-family:'Space Grotesk'; font-size:15px;">Token ${o.token}</div>
+            ${statusBadge(o.status)}
+          </div>
+          <div style="font-size:12.5px; color:var(--ink-soft); margin-bottom:6px;">${o.student} · ${o.time} · Counter ${o.counter}</div>
+          <div style="font-size:12.5px; margin-bottom:8px;">${o.items.map(i=>`${i.qty}×${i.name}`).join(', ')}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:13.5px; font-weight:700;">₹${o.amount}</span>
+            <span class="badge green" style="font-size:10.5px;">Paid</span>
+          </div>
+          ${o.status!=='Collected'? `<button class="btn-primary" style="margin-top:12px; padding:11px;" onclick="staffAdvance('${o.token}')">${STAFF_ACTION_LABEL[o.status]}</button>`:''}
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+function scr_staffSeating(){
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Seating Management', "goBack()")}
+    <div class="screen-scroll px" style="padding-bottom:24px;">
+      <p style="font-size:12.5px; color:var(--ink-soft); margin-bottom:14px;">Tap a table to cycle Available → Occupied → Reserved.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        ${S.seats.map(t=>{
+          const availC = t.total - t.occupied - (t.reserved||0);
+          const status = availC<=0 ? 'Occupied' : (t.reserved? 'Reserved seats' : 'Available');
+          return `<div class="card" style="padding:13px;" onclick="cycleTable(${t.id})">
+            <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Table ${t.id}</div>
+            <div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:8px;">${availC}/${t.total} free</div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${Array.from({length:t.total}).map((_,i)=>{
+                let cls='avail';
+                if(i < t.occupied) cls='occ'; else if(i < t.occupied+(t.reserved||0)) cls='res';
+                return `<span class="seat-dot ${cls}"></span>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function cycleTable(id){
+  const t = S.seats.find(x=>x.id===id);
+  // cycle: increase occupied by 1 until full, then reset to 0 (simulate manual update)
+  if(t.occupied < t.total){ t.occupied += 1; }
+  else { t.occupied = 0; t.reserved = 0; }
+  showToast(`Table ${id} updated — reflected in student app`);
+}
+function scr_staffRefill(){
+  return `
+  <div style="flex:1; display:flex; flex-direction:column;">
+    ${topBar('Refill Management', "goBack()")}
+    <div class="screen-scroll px" style="padding-bottom:24px;">
+      <p style="font-size:12.5px; color:var(--ink-soft); margin-bottom:14px;">Active policy — verify against student refill requests.</p>
+      ${REFILL_POLICY.map(r=>`
+        <div class="card" style="padding:14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:13.5px; font-weight:600;">${r.item}</span>
+          <span class="badge ${r.tone}">${r.policy}</span>
+        </div>`).join('')}
+      <button class="btn-secondary" style="margin-top:8px;" onclick="showToast('Refill request verified')">Verify a Refill Request</button>
+    </div>
+  </div>`;
+}
+
+/* ============================= ADMIN (desktop panel) ============================= */
+function admin_dashboard(){
+  const revenue = S.staff.orders.reduce((a,o)=>a+o.amount,0) + 18240;
+  return `
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num">347</div><div class="lbl">Total Orders Today</div></div>
+    <div class="stat-card"><div class="num">₹${revenue.toLocaleString()}</div><div class="lbl">Revenue Today</div></div>
+    <div class="stat-card"><div class="num">612</div><div class="lbl">Students Served</div></div>
+    <div class="stat-card"><div class="num">7.4 min</div><div class="lbl">Avg Order Time</div></div>
+  </div>
+  <div style="display:flex; gap:16px; margin-top:20px; flex-wrap:wrap;">
+    <div class="card" style="flex:1; min-width:260px; padding:18px;">
+      <div style="font-weight:700; font-size:14px; margin-bottom:12px;">Current Occupancy</div>
+      <div style="font-family:'Space Grotesk'; font-size:30px; font-weight:700; color:var(--green);">${totalSeats()-availSeats()}/${totalSeats()}</div>
+      <div style="font-size:12.5px; color:var(--ink-soft); margin-top:4px;">${availSeats()} seats currently free</div>
+    </div>
+    <div class="card" style="flex:1.4; min-width:280px; padding:18px;">
+      <div style="font-weight:700; font-size:14px; margin-bottom:12px;">Popular Food Items</div>
+      ${MENU.filter(m=>m.popular).map((m,i)=>`
+        <div class="bar-row"><span style="width:90px; font-size:12.5px; color:var(--ink-soft);">${m.name}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${90-i*18}%;"></div></div></div>
+      `).join('')}
+    </div>
+  </div>
+  `;
+}
+function admin_food(){
+  return `
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+    <div style="font-size:13px; color:var(--ink-soft);">${S.admin.menu.length} items on menu</div>
+    <button class="btn-primary" style="width:auto; padding:11px 18px;" onclick="addAdminFood()">+ Add Food Item</button>
+  </div>
+  <table>
+    <tr><th>Item</th><th>Category</th><th>Price</th><th>Status</th><th></th></tr>
+    ${S.admin.menu.map(m=>`
+      <tr>
+        <td style="display:flex; align-items:center; gap:10px;">${foodImg(m,32)} <span style="font-weight:600;">${m.name}</span></td>
+        <td>${m.cat}</td>
+        <td>₹${m.price}</td>
+        <td>${m.avail? `<span class="badge green">Available</span>`:`<span class="badge red">Disabled</span>`}</td>
+        <td style="text-align:right;">
+          <button class="btn-ghost" style="font-size:12.5px; margin-right:10px;" onclick="toggleAdminFood(${m.id})">${m.avail?'Disable':'Enable'}</button>
+          <button class="btn-ghost" style="font-size:12.5px; color:var(--red);" onclick="deleteAdminFood(${m.id})">Delete</button>
+        </td>
+      </tr>
+    `).join('')}
+  </table>
+  `;
+}
+function toggleAdminFood(id){ const m=S.admin.menu.find(x=>x.id===id); m.avail=!m.avail; render(); }
+function deleteAdminFood(id){ S.admin.menu = S.admin.menu.filter(x=>x.id!==id); render(); }
+function addAdminFood(){
+  const id = Math.max(...S.admin.menu.map(m=>m.id))+1;
+  S.admin.menu.push({id, name:"New Item", desc:"Description", price:45, cat:"Snacks", emoji:"🍽️", color:"#EDE7DA", avail:true, popular:false});
+  render();
+}
+function admin_orders(){
+  const all = S.staff.orders;
+  return `
+  <div style="margin-bottom:14px; display:flex; gap:10px;">
+    <span class="chip active">All Dates</span><span class="chip">Today</span><span class="chip">This Week</span>
+  </div>
+  <table>
+    <tr><th>Token</th><th>Student</th><th>Items</th><th>Amount</th><th>Status</th></tr>
+    ${all.map(o=>`<tr>
+      <td style="font-weight:700;">${o.token}</td><td>${o.student}</td>
+      <td>${o.items.map(i=>i.qty+'×'+i.name).join(', ')}</td>
+      <td>₹${o.amount}</td><td>${statusBadge(o.status)}</td>
+    </tr>`).join('')}
+  </table>
+  `;
+}
+function admin_seating(){
+  return `
+  <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px;">
+    ${S.seats.map(t=>{
+      const availC = t.total - t.occupied - (t.reserved||0);
+      return `<div class="card" style="padding:14px;">
+        <div style="font-weight:700; font-size:13px; margin-bottom:8px;">Table ${t.id}</div>
+        <div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:8px;">${availC}/${t.total} free</div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          ${Array.from({length:t.total}).map((_,i)=>{
+            let cls='avail'; if(i<t.occupied) cls='occ'; else if(i<t.occupied+(t.reserved||0)) cls='res';
+            return `<span class="seat-dot ${cls}"></span>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+  `;
+}
+function admin_refill(){
+  return `
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+    <div style="font-size:13px; color:var(--ink-soft);">Active refill policy for today</div>
+    <button class="btn-primary" style="width:auto; padding:11px 18px;" onclick="showToast('New policy row added')">+ Add Policy</button>
+  </div>
+  <table>
+    <tr><th>Item</th><th>Policy</th><th></th></tr>
+    ${REFILL_POLICY.map(r=>`<tr><td style="font-weight:600;">${r.item}</td><td>${r.policy}</td><td style="text-align:right;"><button class="btn-ghost" style="font-size:12.5px;">Edit</button></td></tr>`).join('')}
+  </table>
+  `;
+}
+function admin_users(){
+  const users = [
+    {name:"Shivam Parange", role:"Student", id:"A700110826002"},
+    {name:"Aisha R.", role:"Student", id:"CS21B012"},
+    {name:"Rakesh Menon", role:"Staff", id:"STF-014"},
+    {name:"Sunita Iyer", role:"Staff", id:"STF-009"},
+    {name:"Dr. Anil Verma", role:"Admin", id:"ADM-002"},
+  ];
+  return `<table><tr><th>Name</th><th>Role</th><th>ID</th><th></th></tr>
+  ${users.map(u=>`<tr><td style="font-weight:600;">${u.name}</td><td><span class="badge ${u.role==='Admin'?'red':u.role==='Staff'?'amber':'ink'}">${u.role}</span></td><td>${u.id}</td><td style="text-align:right;"><button class="btn-ghost" style="font-size:12.5px;">Manage</button></td></tr>`).join('')}
+  </table>`;
+}
+function admin_reports(){
+  const days = ["Mon","Tue","Wed","Thu","Fri","Sat"];
+  const vals = [210,265,240,300,347,190];
+  const max = Math.max(...vals);
+  return `
+  <div class="card" style="padding:18px; margin-bottom:16px;">
+    <div style="font-weight:700; font-size:14px; margin-bottom:14px;">Daily Orders (this week)</div>
+    <div style="display:flex; align-items:flex-end; gap:14px; height:140px;">
+      ${vals.map((v,i)=>`<div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:8px;">
+        <div style="width:100%; background:var(--accent); border-radius:6px 6px 0 0; height:${(v/max)*100}px;"></div>
+        <span style="font-size:11px; color:var(--ink-soft); font-weight:600;">${days[i]}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div style="display:flex; gap:16px; flex-wrap:wrap;">
+    <div class="card" style="flex:1; min-width:240px; padding:18px;">
+      <div style="font-weight:700; font-size:14px; margin-bottom:12px;">Peak Hours</div>
+      ${['11–11:30 AM','1–1:30 PM','4–4:30 PM'].map((h,i)=>`<div class="bar-row"><span style="width:100px; font-size:12.5px; color:var(--ink-soft);">${h}</span><div class="bar-track"><div class="bar-fill" style="width:${90-i*22}%;"></div></div></div>`).join('')}
+    </div>
+    <div class="card" style="flex:1; min-width:240px; padding:18px;">
+      <div style="font-weight:700; font-size:14px; margin-bottom:12px;">Revenue Trend</div>
+      <div style="font-family:'Space Grotesk'; font-size:26px; font-weight:700;">₹1.86L</div>
+      <div style="font-size:12px; color:var(--green); font-weight:700; margin-top:4px;">▲ 12% vs last week</div>
+    </div>
+  </div>
+  `;
+}
+
+/* ============================= ROOT RENDER ============================= */
+const STUDENT_SCREENS = {
+  splash: scr_splash, login: scr_login, home: scr_home, 'qr-scan': scr_qrscan, menu: scr_menu,
+  'food-detail': scr_fooddetail, cart: scr_cart, payment: scr_payment, confirmation: scr_confirmation,
+  tracking: scr_tracking, ready: scr_ready, feedback: scr_feedback, orders: scr_orders, seats: scr_seats,
+  refill: scr_refill, profile: scr_profile,
+};
+const STAFF_SCREENS = {
+  'staff-login': scr_staffLogin, 'staff-dashboard': scr_staffDashboard, 'staff-orders': scr_staffOrders,
+  'staff-seating': scr_staffSeating, 'staff-refill': scr_staffRefill,
+};
+const ADMIN_TABS = [
+  {k:'dashboard', label:'Dashboard', fn:admin_dashboard},
+  {k:'food', label:'Food Management', fn:admin_food},
+  {k:'orders', label:'Orders', fn:admin_orders},
+  {k:'seating', label:'Seating', fn:admin_seating},
+  {k:'refill', label:'Refill Policies', fn:admin_refill},
+  {k:'users', label:'Users', fn:admin_users},
+  {k:'reports', label:'Reports', fn:admin_reports},
+];
+
+function renderRoleSwitch(){
+  const roles = [{k:'student',label:'Student App'},{k:'staff',label:'Staff Dashboard'},{k:'admin',label:'Admin Dashboard'}];
+  document.getElementById('roleSwitch').innerHTML = roles.map(r=>`
+    <button class="${S.role===r.k?'active':''}" onclick="switchRole('${r.k}')">${r.label}</button>
+  `).join('');
+}
+
+function renderStudentOrStaffPhone(){
+  const map = S.role==='student' ? STUDENT_SCREENS : STAFF_SCREENS;
+  let screen = S.screen;
+  if(!map[screen]) screen = S.role==='student' ? 'home' : 'staff-dashboard';
+  const html = map[screen]();
+  return `
+  <div class="phone">
+    <div class="phone-notch"></div>
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span>●●● 📶 🔋</span></div>
+      ${html}
+      ${S.toast? `<div class="toast">${ICONS.check.replace('stroke-width="3"','stroke="#fff" stroke-width="3"')} ${S.toast}</div>`:''}
+    </div>
+  </div>`;
+}
+
+function renderAdminPanel(){
+  const tab = ADMIN_TABS.find(t=>t.k===S.admin.tab) || ADMIN_TABS[0];
+  return `
+  <div class="panel">
+    <div class="panel-topbar">
+      <div>
+        <h2 style="font-size:17px;">Admin Dashboard</h2>
+        <div style="font-size:12px; color:var(--ink-soft); margin-top:2px;">Campus Café · Dr. Anil Verma</div>
+      </div>
+      <button class="btn-secondary" style="width:auto; padding:9px 16px; display:flex; align-items:center; gap:7px;" onclick="showToast('Logged out')">${ICONS.logout} Logout</button>
+    </div>
+    <div class="panel-tabs">
+      ${ADMIN_TABS.map(t=>`<button class="panel-tab ${S.admin.tab===t.k?'active':''}" onclick="S.admin.tab='${t.k}'; render();">${t.label}</button>`).join('')}
+    </div>
+    <div class="panel-body">
+      <h3 style="font-size:16px; margin-bottom:16px;">${tab.label}</h3>
+      ${tab.fn()}
+    </div>
+  </div>`;
+}
+
+function render(){
+  renderRoleSwitch();
+  const stage = document.getElementById('stage');
+  if(S.role==='admin'){
+    stage.innerHTML = renderAdminPanel();
+  } else {
+    stage.innerHTML = renderStudentOrStaffPhone();
+  }
+}
+render();
+</script>
+</body>
+</html>
